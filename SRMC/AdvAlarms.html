@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>CSS Website(CFN) Layout</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Style the side navigation */
+    .sidenav {
+      height: 100%;
+      width: 200px;
+      position: fixed;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      background-color: #111;
+      overflow-x: hidden;
+      background-color: #742541;
+    }
+
+
+    /* Side navigation links */
+    .sidenav a {
+      float: left;
+      display: block;
+      color: #f2f2f2;
+      text-align: center;
+      padding: 14px 16px;
+      text-decoration: none;
+    }
+
+/* Change color on hover */
+    .sidenav a:hover {
+      background-color: #ff8c00;
+      color: black;
+    }
+
+    /* Style the content */
+    .content {
+      margin-left: 200px;
+      padding-left: 20px;
+      height: 100%;
+      overflow-y: auto;
+      border: 1px solid #aaa;
+      padding: 10px;
+    }
+
+    .textColor {
+      color:white;
+      text-align: middle;
+    }
+
+    .crs {
+      cursor: pointer;
+    }
+
+    .notiTd {
+      text-align: center;   /* Horizontal alignment */
+      vertical-align: middle; /* Vertical alignment */
+      padding: 8px;
+      width: 55%;
+    }
+
+    .table {
+      height: 86%;
+    }
+    .notiTd img {
+      transition: transform 0.3s ease;
+    }
+
+    .notiTd img:hover {
+      transform: scale(1.05);
+    }
+
+    .notiTd button {
+      background-color: #ff8c00;
+      color: white
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .notiTd button:hover {
+      color: white;
+      background-color: #350000;
+    }
+
+    .content button {
+      background-color: #ff8c00;
+      color: white
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .content button:hover {
+      color: white;
+      background-color: #350000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidenav">
+    <h2 class="textColor">Alarm Notifications</h2>
+    <table class="table" id="alarmNotificationsTable">
+      <thead>
+        <tr>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class=notiTd></td>
+          <td class="textColor" id="CFN"></td>
+        </tr>
+        <tr>
+          <td class=notiTd><img class="crs" onclick='displayAdvNoti()' src='media/Advisory.png' style='width:70%'></td>
+          <td class="textColor" id="IOF">0<td>
+          <td class="notiTd"><button onclick="clearAll()">Clear All</button></td>  
+        </tr>
+        <tr>
+          <td class=notiTd></td>
+          <td class="textColor" id="ADVY"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="content">
+    <p id="Notifications"></p>
+  </div>
+
+</body>
+<script>
+
+  let myArray = JSON.parse(localStorage.getItem('adAlarms')) || [];
+
+  displayAdvNoti();
+  function displayAdvNoti(){
+
+    // Display the array in the console
+    console.log("Array retrieved from localStorage:", myArray);
+
+    document.getElementById('Notifications').innerHTML = myArray.map((item, index) => {
+      return item + `<button onclick="deleteItem(${index})">Delete</button><br>`;
+    }).join('');
+  
+    document.getElementById('IOF').innerHTML = myArray.length;
+  }
+
+  function clearAll() {
+    myArray = []; // Clear the entire array
+    localStorage.setItem('declaredAlarms', JSON.stringify(myArray)); // Store the cleared array in localStorage
+    displayDeclaredNoti(); // Update the display
+  }
+
+  function deleteItem(index) {
+    myArray.splice(index, 1); //Remove the item
+
+
+    document.getElementById('Notifications').innerHTML = myArray.map((item, index) => {
+        return item + `<button onclick="deleteItem(${index})">Delete</button><br>`;
+    }).join('');
+
+    displayAdvNoti();
+  }
+
+  function saveBeforeExit() {
+    localStorage.setItem('adAlarms2', JSON.stringify(myArray));
+    //console.log("Saved data before closing.");
+  }
+
+  window.addEventListener('beforeunload', function () {
+      saveBeforeExit(); // Call your custom function
+  });
+</script>
+</html>

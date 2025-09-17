@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <link rel="stylesheet" href="styles.css">
+<title>CSS Website(Alarms) Layout</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/*CSS CODE*/
+/* Experimental Code */
+/* Style for the popup background */
+.popup {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+}
+
+/* Style for the popup content */
+.popup-content {
+    background-color: white;
+    width: 60%;
+    height: auto;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    position: relative;
+    resize: both; /* Allows resizing */
+    overflow: auto;
+    text-align: center; /* make text aligned */
+}
+
+/* Style for the close button */
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-btn:hover {
+    color: red;
+}
+
+.p {
+    font-size: 18px;
+    margin-top: 10px;
+}
+/*End Code*/
+
+/*Gives a style to the cursor*/
+.crs {
+  cursor: pointer;
+}
+
+
+/* Spacing for Alarm descriptions */
+.description-cell {
+  padding: 5px;
+}
+
+/* Style the header */
+.header {
+  background-color: #f1f1f1;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Style the top navigation bar */
+.topnav {
+  overflow: hidden;
+  background-color: #333;
+}
+
+/* Style the topnav links */
+.topnav a {
+  float: left;
+  display: block;
+  color: #f2f2f2;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+/* Change color on hover */
+.topnav a:hover {
+  background-color: #ddd;
+  color: black;
+}
+
+/* Create three equal columns that floats next to each other */
+.column {
+  float: left;
+  width: 50%;
+  padding: 15px;
+}
+
+/* Clear floats after the columns */
+.row::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Responsive layout - makes the three columns stack on top of each other instead of next to each other */
+@media screen and (max-width:600px) {
+  .column {
+    width: 100%;
+  }
+}
+
+.column2 {
+  float: left;
+  width: 70%;
+  padding: 3px;
+}
+
+.notiTd {
+  text-align: center;   /* Horizontal alignment */
+  vertical-align: middle; /* Vertical alignment */
+  padding: 8px;
+  width: 55%;
+}
+
+#CFN, #IOF, #ADVY, #DCLD{
+  font-weight: bold;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 64;
+  width: 20%;
+}
+
+/*clickable text for alarms*/
+.clickable-alarm{
+  text-decoration: underline;
+  cursor: pointer;
+  color: red;
+}
+
+/*when mouse is hovered over alarm*/
+.clickable-alarm:hover {
+  color: darkblue;
+}
+
+/*after alarm is clicked*/
+.declared-alarm{
+  text-decoration: none;
+  cursor: default;
+  color: grey;
+}
+
+
+</style>
+</head>
+<body>
+
+<!-- HTML CODE -->
+
+<div id="declarePopup" class="popup">
+  <div class="popup-content">
+    <span class="close-btn" onclick="closeDeclarePopup()">&times;</span>
+    <p id="popupMessage">Do you want this alarm to be declared?</p>
+    <button id="confirmYes">Yes</button> <button onclick="closeDeclarePopup()">No</button>
+  </div>
+</div>
+
+<div class="header">
+  <h1>AlertHUB</h1>
+  <button class="crs" onclick='pushAlarm()'>Push Alarm</button>
+</div>
+
+
+
+<div class="row">
+
+
+  <div class="column">
+    <h2>Alarms</h2>
+    <table id='alarms'><tr>
+      <td>
+
+  </td>
+  <td>
+  
+  </td>
+  </tr></table>
+  </div>
+  
+  <div class="column">
+    <h2>Alarm Notifications</h2>
+    <table id="alarmNotificationsTable">
+      <thead>
+        <tr>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class=notiTd><img alt="CFN Image" class="crs" onclick='displayCFNNoti()' src='media/CFN.png' style='width:30%'></td>
+          <td id="CFN">0</td>
+        </tr>
+        <tr>
+          <td class=notiTd><img alt="Hardware Image" class="crs" onclick='displayHarNoti()' src='media/IOF.png' style='width:30%'></td>
+          <td id="IOF">0<td>
+        </tr>
+        <tr>
+          <td class=notiTd><img alt="Advisory Image" class="crs" onclick='displayAdvNoti()' src='media/Advisory.png' style='width:30%'></td>
+          <td id="ADVY">0</td>
+        </tr>
+        <tr>
+          <td class=notiTd><img alt="Declared Image" class="crs" onclick='displayDeclaredNoti()' src='media/Declared.png' style='width:30%'></td>
+          <td id="DCLD">0</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+</body>
+<script>
+
+  /* The code below is purely for the demonstration purposes and is to not be used
+  in the final product as this may cause a loss in alarm data.*/
+
+  window.onload = function () {
+    localStorage.clear();
+    console.log("localStorage cleared on page reload");
+  };
+
+
+
+  //Main counts for alarms and nuisance alarms respectively
+  var count = 0;
+  var count2 = 0;
+
+  //Counts for each specific nuisance alarm
+  var cfnCount = 0;
+  var hardwareCount = 0;
+  var aCount = 0;
+
+  //count for declared alarms
+  var declaredCount = 0;
+
+  //Current alarm data
+  var alarms=[
+  ['Alarm 1 -', 'I/O', 'General I/O Failure', 'Hardware-5'],
+  ['Alarm 2 -', 'equipment', 'Equipment System Failure','Category-8'],
+  ['Alarm 3 -', 'controls', 'Controls System Failure', 'Category-6'],
+  ['Alarm 4 -', 'CFN', 'Change From Normal Value', 'Category-9'],
+  ['Alarm 5 -', 'ADV', 'pressure on pipe', 'Advisory-7'],
+  ['Alarm 6 -', 'CFN', 'Change From Normal Value', 'Category-9'],
+  ['Alarm 3 -', 'controls', 'Controls System Failure', 'Category-6'],
+  ['Alarm 3 -', 'controls', 'Controls System Failure', 'Category-6'],
+  ['Alarm 3 -', 'controls', 'Controls System Failure', 'Category-6'],
+  ];
+
+  //Array for nuisance alarms
+  var nuisanceAlarms = [];
+
+
+  //Specific arrays for specific nuisance alarms
+  var cfnAlarms = [];
+  var harAlarms = [];
+  var adAlarms = [];
+  var declaredAlarms = [];
+  var declaredAlarms1 = [];
+  
+  //Variables used to check if alarm being pushed has been declared a nuisance
+  var found = false;
+  var searchItem = alarms[count];
+
+  //Function to simulate an active alarm using the alarm "data" above
+  function pushAlarm(){
+      //keeping track of alarms in array
+    const currentAlarmIndex = count;
+      //obtain array with current alarm
+    const alarmData = alarms[currentAlarmIndex]
+
+    //Variable used to check if current active alarm has been declared
+    found = false;
+    searchItem = alarms[count];
+    var i;    
+    for (i = 0; i < declaredAlarms1.length; i++) {
+      
+        if (searchItem.toString().trim().toLowerCase() === declaredAlarms1[i].toString().trim().toLowerCase()) {
+            found = true;
+            //nuisance alarm
+            //display on right side
+
+            nuisanceAlarms[count2]=alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][3];
+            
+            //Updates array with all declared alarms
+            declaredAlarms[declaredCount]= alarms[count]+"<br>";
+
+            //Locally store array for use in DCLDAlarms html page
+            localStorage.setItem('declaredAlarms', JSON.stringify(declaredAlarms));
+
+            count2++;
+            declaredCount = declaredAlarms.length;
+            var declaredStat = document.getElementById("DCLD").innerHTML = declaredCount;
+          
+            break; // Stop the loop once found
+          }
+    }
+
+    if (found == false) {
+      if(alarms[count][1]=="CFN"){
+        //nuisance alarm
+        //display on right side
+
+        nuisanceAlarms[count2]= alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][3];
+
+        //Updates array with all CFN alarms
+        cfnAlarms[cfnCount]= "<br>"+alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][2]+" "+alarms[count][3];
+
+        //Locally store array for use in CFNAlarms html page
+        localStorage.setItem('cfnAlarms', JSON.stringify(cfnAlarms));
+
+        count2++;
+        cfnCount++;
+        var cfnStat = document.getElementById("CFN").innerHTML = cfnCount;
+      }
+      else if(alarms[count][3]=="Hardware-5"){
+        //nuisance alarm
+        //display on right side
+        
+
+        nuisanceAlarms[count2]=alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][3];
+        
+        //Updates array with all hardware alarms
+        harAlarms[hardwareCount]= alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][2]+" "+alarms[count][3]+"<br>";
+
+        //Locally store array for use in HarAlarms html page
+        localStorage.setItem('harAlarms', JSON.stringify(harAlarms));
+
+        count2++;
+        hardwareCount++;
+        var hardwareStat = document.getElementById("IOF").innerHTML = hardwareCount;
+      }
+      else if(alarms[count][3]=="Advisory-7"){
+        //nuisance alarm
+        //display on right side
+        
+
+        nuisanceAlarms[count2]=alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][3];
+
+        adAlarms[aCount]= alarms[count][0]+" "+alarms[count][1]+" "+alarms[count][2]+" "+alarms[count][3]+"<br>";
+
+        localStorage.setItem('adAlarms', JSON.stringify(adAlarms));
+
+        count2++;
+        aCount++;
+        var advisoryStat = document.getElementById("ADVY").innerHTML = aCount;
+      }
+      else
+      {
+        //real alarm
+        //display on left side
+        var table = document.getElementById("alarms");
+          var row = table.insertRow(0);
+          var cell1 = row.insertCell(0);
+          var cell2 = row.insertCell(1);
+          var cell3 = row.insertCell(2);
+
+          //Timestamp
+          const now = new Date();
+          const estTime = now.toLocaleString("en-US", {
+            timeZone: "America/New_York",
+            hour12: true,
+            year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit",minute: "2-digit",second: "2-digit"
+          });
+
+          var holder = 'ack'+count;
+
+          //unique ID's for multiple laarms
+          var imgId = 'ack' + currentAlarmIndex
+          var textId = 'alarm-text-' + currentAlarmIndex
+
+          //first element of alarm data
+          cell1.innerHTML = alarmData[0];
+
+          //clickable alarm shows popup
+          cell2.innerHTML = `<span id="${textId}" class="clickable-alarm" onclick="showDeclarePopup(${currentAlarmIndex}, '${textId}', '${imgId}')">` + alarmData[2] + " - " + alarmData[3] +
+            `</span><br><span style ='font-size: 12px;'>Time: ${estTime}</span>`;
+          cell2.classList.add("description-cell");
+
+          cell3.innerHTML = "<img onclick='changeCell("+count+")' id="+holder+" src='media/alarm.gif' style='width:50%'>";
+          cell3.classList.add("description-cell");
+
+          //alignment
+          cell1.style.verticalAlign = "middle"
+          cell2.style.verticalAlign = "middle"
+          cell3.style.verticalAlign = "middle"
+
+      }
+    }
+      count++;
+  }
+
+  //Function to switch gif with acknowledge picture
+  function changeCell(value){
+      img = document.getElementById("ack"+value);
+      img.src="media/Acknowledged.png";
+      img.style.width = "70px";  // Shrink to 50px width
+      img.style.height = "auto"; // Maintain aspect ratio
+      }
+
+
+  //Displays popup to confirm declaration of declaring an alarm
+  function showDeclarePopup(alarmIndex, textElementId, imageElementId){
+    const popup = document.getElementById('declarePopup'); //refers to ID declarepopup
+    const yesButton = document.getElementById('confirmYes'); //refers to yes button
+
+    const newYesButton = yesButton.cloneNode(true); //replace button with fresh one
+    yesButton.parentNode.replaceChild(newYesButton, yesButton); //create a copy of yes button
+
+    //Calls declare alarm function
+    newYesButton.onclick = function() {
+      declareAlarm(alarmIndex, textElementId, imageElementId);
+    };
+
+      //Centers popup on screen
+    popup.style.display = 'flex';
+  }
+    //closes popup
+  function closeDeclarePopup() {
+    const popup = document.getElementById('declarePopup');
+    popup.style.display = 'none';
+  }
+
+
+  // confirms when user declares alarm
+  function declareAlarm(alarmIndex, textElementId, imageElementId) {
+    var alarmToDeclare = alarms[alarmIndex]; //gets alarm data
+
+
+    //Adding to declared array and another array to keep track of all declarations
+    declaredAlarms[declaredCount]= alarmToDeclare;
+    declaredAlarms1[declaredCount]= alarmToDeclare;
+
+    localStorage.setItem('declaredAlarms', JSON.stringify(declaredAlarms)); //Updates the local storage for accuracy reasons
+
+
+    //+ declared count
+    declaredCount++;
+    document.getElementById("DCLD").innerHTML = declaredCount;
+
+    acknowledgeVisuals(alarmIndex, imageElementId);
+
+    const textElement = document.getElementById(textElementId);
+    if (textElement) {
+      textElement.classList.remove("clickable-alarm");
+      textElement.classList.add("declared-alarm");
+      textElement.onclick = null;
+    }
+
+    closeDeclarePopup();
+
+  }
+
+
+  function acknowledgeVisuals(alarmIndex, imageElementId) {
+    const img = document.getElementById(imageElementId);
+    if (img && img.src.includes('alarm.gif')) {
+      img.src="media/Acknowledged.png";
+      img.style.width = "70px";
+      img.style.height = "auto";
+    }
+  
+  }
+
+  //Followin functions display notifications and updates their arrays dynamically throughtout each site
+  function displayCFNNoti(){
+    //Open new window to display CFN Notis
+    var popupC = window.open('CFNAlarms.html', "_blank", "height=500, top=10px, left=30px");
+
+    //Sets an interval to constantly check if the popup close then dynamically updates any changes made to the array and its count.
+    const checkClosed = setInterval(() => {
+      if (popupC && popupC.closed) {
+          clearInterval(checkClosed);
+          //console.log("popup closed");
+
+          //Updates Array
+          cfnAlarms = JSON.parse(localStorage.getItem('cfnAlarms2')) || [];
+          localStorage.setItem('cfnAlarms', JSON.stringify(cfnAlarms));
+
+          //Updates Count
+          cfnCount = cfnAlarms.length;
+          var cfnStat = document.getElementById("CFN").innerHTML = cfnCount;
+      }
+    }, 500);
+  }
+
+  function displayHarNoti(){
+    //Open new window to display IOF Notis
+    var popupH = window.open('HarAlarms.html', "_blank", "height=500, top=10px, left=30px");
+
+    //Sets an interval to constantly check if the popup close then dynamically updates any changes made to the array and its count.
+    const checkClosed = setInterval(() => {
+      if (popupH && popupH.closed) {
+          clearInterval(checkClosed);
+          //console.log("popup closed");
+
+          //Updates array
+          harAlarms = JSON.parse(localStorage.getItem('harAlarms2')) || [];
+          localStorage.setItem('harAlarms', JSON.stringify(harAlarms));
+
+          //Updates count
+          hardwareCount = harAlarms.length;
+          var hardwareStat = document.getElementById("IOF").innerHTML = hardwareCount;
+      }
+    }, 500);
+  }
+
+  function displayAdvNoti(){
+    //Open new window to display IOF Notis
+    var popupA = window.open('AdvAlarms.html', "_blank", "height=500, top=10px, left=30px");
+
+    //Sets an interval to constantly check if the popup close then dynamically updates any changes made to the array and its count.
+    const checkClosed = setInterval(() => {
+      if (popupA && popupA.closed) {
+          clearInterval(checkClosed);
+
+          adAlarms = JSON.parse(localStorage.getItem('adAlarms2')) || [];
+          localStorage.setItem('adAlarms', JSON.stringify(adAlarms));
+
+          aCount = adAlarms.length;
+          var advisoryStat = document.getElementById("ADVY").innerHTML = aCount;
+      }
+    }, 500);
+  }
+
+  function displayDeclaredNoti(){
+     
+    //Open new window to display Declared Notis named popup
+    var popupD = window.open('DeclaredAlarms.html', "_blank", "height=500, top=10px, left=30px");
+
+    //Sets an interval to constantly check if the popup close then dynamically updates any changes made to the array and its count.
+    const checkClosed = setInterval(() => {
+      if (popupD && popupD.closed) {
+          clearInterval(checkClosed);
+
+          declaredAlarms = JSON.parse(localStorage.getItem('declaredAlarms1')) || [];
+          localStorage.setItem('declaredAlarms', JSON.stringify(declaredAlarms));
+
+          declaredCount = declaredAlarms.length;
+          var declaredStat = document.getElementById("DCLD").innerHTML = declaredCount
+      }
+    }, 500);
+  }
+
+
+
+</script>
+</html>
+
+
