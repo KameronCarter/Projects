@@ -1,0 +1,11 @@
+/*Below is styling for buttons for login/sign up pages, listings page, and navbar*/
+.btn-custom {
+    background-color: maroon;
+    color: orange;
+    border: none;
+}
+
+.btn-custom:hover {
+    background-color: #640000; /* darker shade on hover */
+    color: orange;
+}
